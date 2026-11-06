@@ -1,0 +1,23 @@
+# Ficheros comunes a todas las placas (rutas con qip_path para que valgan
+# desde poseidon/, calypso/, sidi/). El PLL y el .sdc los pone cada .qsf.
+set_global_assignment -name QIP_FILE [file join $::quartus(qip_path) common/mist-modules/mist.qip]
+
+# Core EXL 100
+set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) rtl/exl100_top.sv]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/exl100.v]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/tms7000.v]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/tms3556.v]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/exl_ir_tx.v]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/exl_ps2.v]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/exl135.v]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/fdc1772.v]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/floppy.v]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/exl_k7.v]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/exl_sdram.v]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/exl_mem.v]
+set_global_assignment -name VHDL_FILE [file join $::quartus(qip_path) rtl/TMS5220.vhd]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/exl_memoire_sd.v]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/exl_raton.v]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/exl_uart_tx.v]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/exl_vsm.v]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) rtl/exl_modem.v]

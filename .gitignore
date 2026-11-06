@@ -1,0 +1,15 @@
+releases/
+output_files/
+db/
+incremental_db/
+*.qws
+build_id.v
+greybox_tmp/
+c5_pin_model_dump.txt
+PLLJ_PLLSPE_INFO.txt
+test/build/
+test/obj_*/
+test/discos/*.hex
+test/discos/*.fd
+__pycache__/
+*.pyc

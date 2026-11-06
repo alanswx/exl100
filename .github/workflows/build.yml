@@ -1,0 +1,87 @@
+# Compila el core EXL 100 / Exeltel para las cuatro placas, cada una con su Quartus
+# (imagenes Docker de raetro/quartus). En cada push y pull request deja los .rbf como
+# artefactos; al subir una etiqueta v* (por ejemplo v0.4) crea la release.
+name: Build
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+    paths-ignore: [ '**.md', 'docs/**', 'test/**', 'tools/**' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.board }} (Quartus ${{ matrix.quartus }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - board: mist        # Cyclone III: solo hasta Quartus 13.1
+            quartus: '13.1'
+          - board: sidi        # Cyclone IV E
+            quartus: '17.0'
+          - board: poseidon    # Cyclone IV GX
+            quartus: '17.0'
+          - board: calypso     # Cyclone 10 LP (ya esta en 17.0)
+            quartus: '17.0'
+    container:
+      image: raetro/quartus:${{ matrix.quartus }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar
+        working-directory: ${{ matrix.board }}
+        run: quartus_sh --flow compile exl100_${{ matrix.board }}
+
+      - name: Resumen
+        working-directory: ${{ matrix.board }}
+        run: |
+          test -f output_files/exl100_${{ matrix.board }}.rbf
+          cat output_files/exl100_${{ matrix.board }}.fit.summary
+          {
+            echo "### ${{ matrix.board }} (Quartus ${{ matrix.quartus }})"
+            echo '```'
+            cat output_files/exl100_${{ matrix.board }}.fit.summary
+            grep -h -A3 "Worst-case Setup Slack\|Slow.*Setup Summary" output_files/*.sta.summary 2>/dev/null | head -12 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar el RBF
+        uses: actions/upload-artifact@v4
+        with:
+          name: exl100_${{ matrix.board }}
+          path: |
+            ${{ matrix.board }}/output_files/exl100_${{ matrix.board }}.rbf
+            ${{ matrix.board }}/output_files/*.summary
+          if-no-files-found: error
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artefactos
+
+      - name: Preparar los ficheros
+        run: |
+          mkdir -p dist
+          find artefactos -name '*.rbf' -exec cp {} dist/ \;
+          test "$(ls dist/*.rbf | wc -l)" -eq 4
+          cp sd/EXL100.ROM sd/EXL100.HD2 docs/GUIA_DE_USO.md dist/
+          ls -l dist
+
+      - name: Crear la release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
