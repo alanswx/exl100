@@ -1,6 +1,10 @@
 # Compila el core EXL 100 / Exeltel para las cuatro placas, cada una con su Quartus
 # (imagenes Docker de raetro/quartus). En cada push y pull request deja los .rbf como
 # artefactos; al subir una etiqueta v* (por ejemplo v0.4) crea la release.
+#
+# Las imagenes de Quartus llevan un Linux antiguo en el que no funcionan las acciones
+# de GitHub (Node 24 necesita glibc 2.27 o posterior), asi que el trabajo corre en la
+# maquina de GitHub y solo la compilacion se lanza dentro del contenedor (docker run).
 name: Build
 
 on:
@@ -27,14 +31,19 @@ jobs:
             quartus: '17.0'
           - board: calypso     # Cyclone 10 LP (ya esta en 17.0)
             quartus: '17.0'
-    container:
-      image: raetro/quartus:${{ matrix.quartus }}
     steps:
+      - name: Liberar espacio (la imagen de Quartus ocupa varios GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
       - uses: actions/checkout@v4
 
       - name: Compilar
-        working-directory: ${{ matrix.board }}
-        run: quartus_sh --flow compile exl100_${{ matrix.board }}
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/build" -w /build/${{ matrix.board }} \
+            raetro/quartus:${{ matrix.quartus }} \
+            quartus_sh --flow compile exl100_${{ matrix.board }}
 
       - name: Resumen
         working-directory: ${{ matrix.board }}
@@ -45,7 +54,6 @@ jobs:
             echo "### ${{ matrix.board }} (Quartus ${{ matrix.quartus }})"
             echo '```'
             cat output_files/exl100_${{ matrix.board }}.fit.summary
-            grep -h -A3 "Worst-case Setup Slack\|Slow.*Setup Summary" output_files/*.sta.summary 2>/dev/null | head -12 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
