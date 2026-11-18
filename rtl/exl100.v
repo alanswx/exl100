@@ -485,7 +485,10 @@ wire es_cros = memo_on && (a20 >= 16'hD000) && (a20 < 16'hF000);      // D000-EF
 // la RAM tambien recibe las escrituras que caen sobre la ROM del EXL135
 wire memo_hit = (es_mram && (wr20 || !disco_sel)) || (es_cros && !disco_sel && !wr20);   // la ROM no se escribe
 wire [12:0] cros_a = a20[12:0] - 13'h1000;                                     // D000 -> 0
-reg  [7:0]  mram [0:16383];
+// no_rw_check: el valor leido en el mismo ciclo que se escribe esa direccion
+// no importa. Sin el, el M10K de Cyclone V (MiSTer) no da "dato antiguo" en
+// doble puerto verdadero y Quartus la hacia con biestables (131.000).
+(* ramstyle = "no_rw_check" *) reg  [7:0]  mram [0:16383];
 reg  [7:0]  cros [0:8191];
 initial if (CROS_INIT != "") $readmemh(CROS_INIT, cros);
 reg  [7:0]  mram_q, cros_q;

@@ -54,7 +54,7 @@ module exl_memoire_sd #(
 localparam [31:0] T_QUIETO = CLK_HZ / 2; // 0,5 s sin escrituras: se guarda lo marcado
 localparam [31:0] T_EDAD   = CLK_HZ * 5; // con escrituras continuas, un bloque cada 5 s como mucho
 
-reg [7:0]  buf_ [0:511];
+(* ramstyle = "no_rw_check" *) reg [7:0]  buf_ [0:511];   // ver mram en exl100.v
 reg [8:0]  i;
 reg [4:0]  blk;
 reg [31:0] sucio;
